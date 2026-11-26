@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f"><title>MX AI TRADER</title>
+<style>
+:root{--bg:#07111f;--panel:#101e32;--panel2:#0b192b;--line:#233b58;--txt:#edf5ff;--muted:#9bb0ca;--blue:#58a6ff;--green:#27d99a;--red:#ff687d;--gold:#f4c76c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#122746 0,#07111f 48%);color:var(--txt);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{font-weight:900;font-size:23px;letter-spacing:.6px}.brand em{font-style:normal;color:var(--blue)}.tag{border:1px solid #365575;color:#c7e1ff;border-radius:30px;padding:7px 12px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(160deg,#12223a,#0d1a2c);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 35px #0003}.lbl{color:var(--muted);font-size:12px}.big{font-size:20px;font-weight:800;margin-top:5px}
+.main{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}h2{font-size:17px;margin:0 0 14px}.signal{display:grid;place-items:center;text-align:center;min-height:150px;border:1px dashed #3b5877;border-radius:14px;margin:8px 0 13px}.signal strong{display:block;font-size:39px;letter-spacing:1px}.neutral{color:var(--gold)}.up{color:var(--green)}.down{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#091729;border:1px solid #1b304a;border-radius:11px;padding:11px}.metric b{display:block;margin-top:5px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}select,input,button{width:100%;font:inherit;border-radius:10px;padding:11px}select,input{background:#081629;color:var(--txt);border:1px solid #2a4564}button{border:0;background:var(--blue);color:#071426;font-weight:850;cursor:pointer;margin-top:11px}button.alt{background:#1b304a;border:1px solid #365473;color:#e3f0ff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;min-height:18px}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table td,.table th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-weight:600}.warn{margin-top:14px;padding:12px;border-left:3px solid var(--gold);background:#3a2e1644;border-radius:8px;color:#f5d99b;font-size:12px;line-height:1.6}
+.small{font-size:12px;color:var(--muted);line-height:1.6}.hidden{display:none!important}.login{max-width:390px;margin:9vh auto;padding:24px}.login h1{margin:0 0 5px}.login button{margin-top:15px}.logout{width:auto;margin:0;padding:8px 12px}.history{overflow:auto}
+@media(max-width:760px){.wrap{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.big{font-size:18px}.login{margin:5vh 12px}}
+</style></head>
+<body>
+<div id="loginView" class="login card">
+ <div class="brand">MX <em>AI</em> TRADER</div><p class="small">ব্যক্তিগত Signal Dashboard</p>
+ <h2 style="margin-top:22px">তোমার PIN সেট করো</h2>
+ <p class="small">প্রথমবার ৬ বা তার বেশি সংখ্যার PIN তৈরি করো। এটি শুধু এই ব্রাউজারের লোকাল লক—অনলাইন সার্ভারের নিরাপদ অ্যাকাউন্ট নয়।</p>
+ <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN লিখো">
+ <button id="loginBtn">প্রবেশ করো</button><div id="loginMsg" class="status"></div>
+</div>
+<div id="app" class="hidden"><div class="wrap">
+<header class="top"><div class="brand">MX <em>AI</em> TRADER</div><div class="row" style="max-width:280px"><span class="tag">PRIVATE · V1</span><button id="logout" class="alt logout">Lock</button></div></header>
+<section class="grid">
+ <div class="card"><div class="lbl">MARKET</div><div class="big" id="marketTop">Real Market</div></div>
+ <div class="card"><div class="lbl">PAIR</div><div class="big" id="pairTop">EUR/USD</div></div>
+ <div class="card"><div class="lbl">TIMEFRAME</div><div class="big" id="tfTop">M1</div></div>
+ <div class="card"><div class="lbl">DATA SOURCE</div><div class="big" id="dataTop" style="color:var(--gold)">No data</div></div>
+</section>
+<div class="main">
+ <section class="card"><h2>Signal Analysis</h2><div class="signal"><div><div class="lbl">CURRENT SIGNAL</div><strong id="signal" class="neutral">WAIT</strong><div id="confidence" class="small">CSV candle data আপলোড করো</div></div></div>
+ <div class="metrics"><div class="metric"><span class="lbl">EMA 50</span><b id="ema">—</b></div><div class="metric"><span class="lbl">RSI 14</span><b id="rsi">—</b></div><div class="metric"><span class="lbl">Support</span><b id="support">—</b></div><div class="metric"><span class="lbl">Resistance</span><b id="resistance">—</b></div></div><div id="reason" class="status">এখনো কোনো বিশ্লেষণ হয়নি।</div></section>
+ <section class="card"><h2>Market Settings</h2>
+ <label>Market type</label><select id="market"><option>Real Market</option><option>OTC</option></select>
+ <label>Currency pair</label><select id="pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CAD</option><option>NZD/USD</option><option>EUR/GBP</option><option>Gold (XAU/USD)</option></select>
+ <label>Timeframe</label><select id="tf"><option>M1</option><option>M5</option></select>
+ <label>ক্যান্ডেল CSV ফাইল (OHLC)</label><input id="csv" type="file" accept=".csv,text/csv">
+ <button id="analyze">ANALYZE CANDLES</button><button id="sample" class="alt">ডেমো ডেটা দিয়ে পরীক্ষা</button><div id="uploadStatus" class="status">CSV header: time,open,high,low,close</div></section>
+</div>
+<section class="card" style="margin-top:14px"><h2>Indicator Checklist</h2><div class="history"><table class="table"><thead><tr><th>Indicator</th><th>Result</th><th>ব্যাখ্যা</th></tr></thead><tbody>
+<tr><td>EMA 50</td><td id="emaCheck">—</td><td>দামের ট্রেন্ড</td></tr><tr><td>RSI 14</td><td id="rsiCheck">—</td><td>Momentum</td></tr><tr><td>Support / Resistance</td><td id="srCheck">—</td><td>সাম্প্রতিক ২০ ক্যান্ডেলের লেভেল</td></tr><tr><td>Candle Pattern</td><td id="candleCheck">—</td><td>Engulfing pattern</td></tr></tbody></table></div></section>
+<section class="card" style="margin-top:14px"><h2>Signal History</h2><div class="history"><table class="table"><thead><tr><th>সময়</th><th>Pair</th><th>Market</th><th>TF</th><th>Signal</th></tr></thead><tbody id="history"><tr><td colspan="5" class="small">এখনো কোনো সিগন্যাল নেই।</td></tr></tbody></table></div></section>
+<div class="warn"><b>গুরুত্বপূর্ণ সীমাবদ্ধতা:</b> এই সংস্করণটি একটি লোকাল ওয়েবসাইট প্রোটোটাইপ। এটি Quotex-এর সঙ্গে সংযুক্ত নয়, নিজে থেকে লাইভ Real Market বা OTC ডেটা নেয় না। CSV-তে দেওয়া ক্যান্ডেল বিশ্লেষণ করে। OTC-এর নির্ভরযোগ্য ডেটা সোর্স ছাড়া OTC signal দেখানো যাবে না। Signal নিশ্চিত লাভ বা পরের ক্যান্ডেলের নিশ্চয়তা নয়। আগে Demo-তে পরীক্ষা করো।</div>
+<p class="small">কোনো Quotex login, password, OTP বা API key এখানে দেবে না।</p>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);let candles=[];
+function showApp(){ $('loginView').classList.add('hidden');$('app').classList.remove('hidden');}
+function login(){let p=$('pin').value,stored=localStorage.getItem('mx_pin');if(!stored){if(!/^\d{6,}$/.test(p)){$('loginMsg').textContent='কমপক্ষে ৬ সংখ্যার PIN দাও।';return}localStorage.setItem('mx_pin',p);$('loginMsg').textContent='PIN তৈরি হয়েছে।';showApp()}else if(p===stored){showApp()}else $('loginMsg').textContent='PIN সঠিক হয়নি।'}
+$('loginBtn').onclick=login;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});$('logout').onclick=()=>{$('app').classList.add('hidden');$('loginView').classList.remove('hidden');$('pin').value=''};
+['market','pair','tf'].forEach(id=>$(id).onchange=()=>{$(id+'Top').textContent=$(id).value});
+function parseCSV(t){let lines=t.trim().split(/\r?\n/);if(lines.length<52)throw Error('EMA 50-এর জন্য কমপক্ষে ৫১টি candle লাগবে।');let h=lines[0].toLowerCase().split(',').map(x=>x.trim()),ix=['open','high','low','close'].map(k=>h.indexOf(k));if(ix.some(x=>x<0))throw Error('CSV-তে open, high, low, close কলাম থাকতে হবে।');return lines.slice(1).map(l=>{let a=l.split(',');return{open:+a[ix[0]],high:+a[ix[1]],low:+a[ix[2]],close:+a[ix[3]]}}).filter(c=>[c.open,c.high,c.low,c.close].every(Number.isFinite))}
+function ema(v,n){let e=v.slice(0,n).reduce((a,b)=>a+b,0)/n,k=2/(n+1);for(let i=n;i<v.length;i++)e=v[i]*k+e*(1-k);return e}
+function rsi(v,n=14){let g=0,l=0;for(let i=v.length-n;i<v.length;i++){let d=v[i]-v[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function pattern(a,b){if(a.close<a.open&&b.close>b.open&&b.open<=a.close&&b.close>=a.open)return'Bullish engulfing';if(a.close>a.open&&b.close<b.open&&b.open>=a.close&&b.close<=a.open)return'Bearish engulfing';return'No engulfing'}
+function analyze(){if(candles.length<51)throw Error('কমপক্ষে ৫১টি valid candle দরকার।');let v=candles.map(c=>c.close),last=candles.at(-1),prev=candles.at(-2),e=ema(v,50),r=rsi(v),recent=candles.slice(-20),s=Math.min(...recent.map(c=>c.low)),res=Math.max(...recent.map(c=>c.high)),pat=pattern(prev,last),trend=last.close>e?'Bullish':'Bearish',mom=r>=50&&r<70?'Bullish':r<=50&&r>30?'Bearish':'Neutral',nearS=(last.close-s)/last.close<.0015,nearR=(res-last.close)/last.close<.0015,score=(trend==='Bullish'?1:-1)+(mom==='Bullish'?1:mom==='Bearish'?-1:0)+(pat==='Bullish engulfing'?1:pat==='Bearish engulfing'?-1:0)+(nearS?1:nearR?-1:0),sig=score>=3?'UP':score<=-3?'DOWN':'WAIT';
+$('signal').textContent=sig;$('signal').className=sig==='UP'?'up':sig==='DOWN'?'down':'neutral';$('confidence').textContent='Rule score '+score+'/4 · probability নয়';$('ema').textContent=e.toFixed(5);$('rsi').textContent=r.toFixed(1);$('support').textContent=s.toFixed(5);$('resistance').textContent=res.toFixed(5);$('emaCheck').textContent=trend;$('rsiCheck').textContent=r.toFixed(1)+' · '+mom;$('srCheck').textContent=nearS?'Near support':nearR?'Near resistance':'Between levels';$('candleCheck').textContent=pat;$('reason').textContent='শেষ close '+last.close+' · '+$('pair').value+' · '+$('market').value+' · '+$('tf').value;$('dataTop').textContent='CSV loaded';$('dataTop').style.color='var(--green)';
+let tr=document.createElement('tr');[new Date().toLocaleString('bn-BD'),$('pair').value,$('market').value,$('tf').value,sig].forEach(x=>{let td=document.createElement('td');td.textContent=x;tr.appendChild(td)});if($('history').children.length===1&&$('history').innerText.includes('এখনো'))$('history').innerHTML='';$('history').prepend(tr)}
+$('csv').onchange=async e=>{try{candles=parseCSV(await e.target.files[0].text());$('uploadStatus').textContent=candles.length+'টি candle পাওয়া গেছে। Analyze চাপো।'}catch(err){$('uploadStatus').textContent=err.message}};
+$('analyze').onclick=()=>{try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
+$('sample').onclick=()=>{let p=1.08;candles=Array.from({length:85},()=>{let o=p;p+=(Math.random()-.48)*.001;let c=p;return{open:o,close:c,high:Math.max(o,c)+Math.random()*.0004,low:Math.min(o,c)-Math.random()*.0004}});$('uploadStatus').textContent='ডেমো ডেটা—বাস্তব মার্কেট নয়।';$('dataTop').textContent='Demo only';$('dataTop').style.color='var(--gold)';try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
+</script></body></html>
