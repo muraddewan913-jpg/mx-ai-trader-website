@@ -64,7 +64,6 @@ let tr=document.createElement('tr');[new Date().toLocaleString('bn-BD'),$('pair'
 $('csv').onchange=async e=>{try{candles=parseCSV(await e.target.files[0].text());$('uploadStatus').textContent=candles.length+'টি candle পাওয়া গেছে। Analyze চাপো।'}catch(err){$('uploadStatus').textContent=err.message}};
 $('analyze').onclick=()=>{try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
 $('sample').onclick=()=>{let p=1.08;candles=Array.from({length:85},()=>{let o=p;p+=(Math.random()-.48)*.001;let c=p;return{open:o,close:c,high:Math.max(o,c)+Math.random()*.0004,low:Math.min(o,c)-Math.random()*.0004}});$('uploadStatus').textContent='ডেমো ডেটা—বাস্তব মার্কেট নয়।';$('dataTop').textContent='Demo only';$('dataTop').style.color='var(--gold)';try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
-</script>
 // LIVE MARKET CONNECTION
 const LIVE_API = 'https://mx-ai-trader-website-1.onrender.com/api/candles';
 
@@ -129,4 +128,5 @@ setInterval(() => {
     loadLiveData();
   }
 }, 60000);
-  </body></html>
+
+</script></body></html>
