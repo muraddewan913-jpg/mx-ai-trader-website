@@ -64,4 +64,69 @@ let tr=document.createElement('tr');[new Date().toLocaleString('bn-BD'),$('pair'
 $('csv').onchange=async e=>{try{candles=parseCSV(await e.target.files[0].text());$('uploadStatus').textContent=candles.length+'টি candle পাওয়া গেছে। Analyze চাপো।'}catch(err){$('uploadStatus').textContent=err.message}};
 $('analyze').onclick=()=>{try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
 $('sample').onclick=()=>{let p=1.08;candles=Array.from({length:85},()=>{let o=p;p+=(Math.random()-.48)*.001;let c=p;return{open:o,close:c,high:Math.max(o,c)+Math.random()*.0004,low:Math.min(o,c)-Math.random()*.0004}});$('uploadStatus').textContent='ডেমো ডেটা—বাস্তব মার্কেট নয়।';$('dataTop').textContent='Demo only';$('dataTop').style.color='var(--gold)';try{analyze()}catch(e){$('uploadStatus').textContent=e.message}};
-</script></body></html>
+</script>
+// LIVE MARKET CONNECTION
+const LIVE_API = 'https://mx-ai-trader-website-1.onrender.com/api/candles';
+
+async function loadLiveData() {
+  if ($('pair').value !== 'EUR/USD' || $('tf').value !== 'M1' || $('market').value !== 'Real Market') {
+    $('uploadStatus').textContent = 'এখন শুধু EUR/USD Real Market M1 চালু আছে।';
+    return;
+  }
+
+  $('uploadStatus').textContent = 'লাইভ ক্যান্ডেল লোড হচ্ছে...';
+
+  try {
+    const response = await fetch(LIVE_API);
+    if (!response.ok) throw new Error('API connection failed');
+
+    const data = await response.json();
+    if (data.status !== 'ok' || !Array.isArray(data.values)) {
+      throw new Error(data.message || 'ডেটা পাওয়া যায়নি');
+    }
+
+    // API থেকে পাওয়া ক্যান্ডেল নতুন থেকে পুরোনো ক্রমে থাকে।
+    candles = data.values.map(c => ({
+      open: Number(c.open),
+      high: Number(c.high),
+      low: Number(c.low),
+      close: Number(c.close),
+      time: c.datetime
+    })).reverse();
+
+    $('uploadStatus').textContent =
+      candles.length + 'টি লাইভ ক্যান্ডেল পাওয়া গেছে।';
+
+    $('dataTop').textContent = 'LIVE';
+    $('dataTop').style.color = 'var(--green)';
+
+    analyze();
+
+    $('reason').textContent =
+      'সর্বশেষ ক্যান্ডেল: ' +
+      data.values[0].datetime + ' · EUR/USD · M1';
+  } catch (error) {
+    $('uploadStatus').textContent = 'সমস্যা: ' + error.message;
+    $('dataTop').textContent = 'ERROR';
+    $('dataTop').style.color = 'var(--red)';
+  }
+}
+
+// Analyze button এখন লাইভ ডেটা আনবে
+$('analyze').textContent = 'LOAD LIVE SIGNAL';
+$('analyze').onclick = loadLiveData;
+
+// লগইন করার পর লাইভ ডেটা লোড
+const oldShowApp = showApp;
+showApp = function() {
+  oldShowApp();
+  loadLiveData();
+};
+
+// প্রতি ৬০ সেকেন্ডে নতুন ডেটা আনার চেষ্টা
+setInterval(() => {
+  if (!$('app').classList.contains('hidden')) {
+    loadLiveData();
+  }
+}, 60000);
+  </body></html>
